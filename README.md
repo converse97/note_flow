@@ -11,7 +11,7 @@ NoteFlow 是一个面向小红书创作者的账号复盘与数据分析平台�
 - 封面和多图上传到 Supabase Storage `note-media`
 - 浏览、点赞、收藏、评论、分享、涨粉、商品点击、成交等多次数据记录
 - Excel / CSV 历史数据导入
-- DeepSeek 单篇笔记 AI 复盘
+- Qwen-VL 封面/组图视觉分析 + DeepSeek 单篇笔记综合复盘
 - Dashboard 和 AI 分析中心基础统计
 
 ## 技术栈
@@ -31,9 +31,15 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 DEEPSEEK_API_KEY=
+DASHSCOPE_API_KEY=
+DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+DASHSCOPE_VISION_MODEL=qwen3-vl-plus
+VISION_MAX_IMAGES=6
 ```
 
-`SUPABASE_SERVICE_ROLE_KEY` 和 `DEEPSEEK_API_KEY` 只能在服务端使用，不能添加 `NEXT_PUBLIC_` 前缀。
+`SUPABASE_SERVICE_ROLE_KEY`、`DEEPSEEK_API_KEY` 和 `DASHSCOPE_API_KEY` 只能在服务端使用，不能添加 `NEXT_PUBLIC_` 前缀。
+
+图片分析默认使用阿里云百炼的 `qwen3-vl-plus`。创建百炼 API Key 后填写 `DASHSCOPE_API_KEY` 即可；如使用工作空间专属地址，可通过 `DASHSCOPE_BASE_URL` 覆盖默认地址。每次最多分析封面和正文图共 6 张，可通过 `VISION_MAX_IMAGES` 调整，最大为 10。
 
 ## Supabase 初始化
 

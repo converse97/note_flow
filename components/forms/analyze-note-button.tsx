@@ -32,7 +32,7 @@ export function AnalyzeNoteButton({ noteId }: { noteId: string }) {
     <div className="space-y-2">
       <Button type="button" onClick={analyze} disabled={isLoading}>
         <Sparkles className="h-4 w-4" aria-hidden="true" />
-        {isLoading ? "生成中" : "生成 AI 分析"}
+        {isLoading ? "正在分析图片与内容" : "生成 AI 分析"}
       </Button>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </div>

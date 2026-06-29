@@ -17,11 +17,20 @@ describe("AI note analysis helpers", () => {
       hasProduct: false,
       hasCover: true,
       productName: null,
+      visualAnalysis: {
+        cover_analysis: "封面主体是窗边书桌，光线柔和，标题文字清晰。",
+        image_summary: "组图依次展示书桌全景、桌面细节和窗外环境。",
+        visual_strengths: ["场景统一", "自然光有氛围"],
+        visual_problems: ["第二张主体略小"],
+        visual_suggestions: ["裁切第二张以突出桌面细节"]
+      },
       stats: { views: 134, likes: 10 }
     });
 
-    expect(prompt).toContain("用户已经上传封面");
-    expect(prompt).toContain("不能写“未提供封面”");
+    expect(prompt).toContain("封面主体是窗边书桌");
+    expect(prompt).toContain("组图依次展示书桌全景");
+    expect(prompt).toContain("裁切第二张以突出桌面细节");
+    expect(prompt).not.toContain("V1 暂不分析图片");
     expect(prompt).toContain("这不是带商品笔记");
     expect(prompt).toContain("严禁提到商品");
     expect(prompt).toContain("情绪共鸣");
@@ -65,5 +74,27 @@ describe("AI note analysis helpers", () => {
     expect(report.suggestions).toContain("窗边阅读细节");
     expect(report.data_analysis).not.toContain("商品点击");
     expect(report.next_note_ideas).toEqual(["雨天窗边阅读 vlog"]);
+  });
+
+  it("uses the validated vision result as the final cover analysis", () => {
+    const report = sanitizeReportForNote(
+      {
+        score: 80,
+        cover_analysis: "模型二次改写的封面描述。",
+        title_analysis: "标题清晰。",
+        content_analysis: "正文具体。",
+        data_analysis: "互动正常。",
+        problems: "评论较少。",
+        suggestions: "增加互动。",
+        next_note_ideas: []
+      },
+      {
+        hasProduct: false,
+        hasCover: true,
+        visualCoverAnalysis: "封面主体是窗边书桌，构图居中且自然光充足。"
+      }
+    );
+
+    expect(report.cover_analysis).toBe("封面主体是窗边书桌，构图居中且自然光充足。");
   });
 });

@@ -52,6 +52,9 @@ export default async function NoteDetailPage({
   const latest = typedStats[0];
   const images = ((media ?? []) as NoteMedia[]).filter((item) => item.media_type === "image");
   const report = (reports?.[0] ?? null) as AiReport | null;
+  const reportMeta = report?.raw_response as { analyzed_image_count?: unknown } | null;
+  const analyzedImageCount =
+    typeof reportMeta?.analyzed_image_count === "number" ? reportMeta.analyzed_image_count : 0;
   const coverUrl = await signedMediaUrl(supabase, typedNote.cover_url);
   const signedImages = await Promise.all(
     images.map(async (item) => ({ ...item, signedUrl: await signedMediaUrl(supabase, item.url) }))
@@ -138,7 +141,11 @@ export default async function NoteDetailPage({
         <Card>
           <CardHeader>
             <CardTitle>AI 复盘</CardTitle>
-            <CardDescription>综合评分、内容问题和下一篇建议。</CardDescription>
+            <CardDescription>
+              {analyzedImageCount > 0
+                ? `已分析 ${analyzedImageCount} 张图片，并综合标题、正文和数据生成复盘。`
+                : "综合评分、内容问题和下一篇建议。"}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <AnalyzeNoteButton noteId={typedNote.id} />

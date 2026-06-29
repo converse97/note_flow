@@ -14,6 +14,7 @@ export default async function SettingsPage() {
   } = await supabase.auth.getSession();
   if (!session) redirect("/login");
   const deepSeekConfigured = Boolean(process.env.DEEPSEEK_API_KEY);
+  const visionConfigured = Boolean(process.env.DASHSCOPE_API_KEY);
 
   return (
     <div>
@@ -30,6 +31,10 @@ export default async function SettingsPage() {
           <div className="flex items-center justify-between rounded-lg border p-4">
             <span className="text-sm text-muted-foreground">DeepSeek API</span>
             <span className="text-sm font-medium">{deepSeekConfigured ? "已配置" : "未配置"}</span>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border p-4">
+            <span className="text-sm text-muted-foreground">Qwen-VL 图片分析</span>
+            <span className="text-sm font-medium">{visionConfigured ? "已配置" : "未配置"}</span>
           </div>
           <form action={signOutAction}>
             <Button type="submit" variant="secondary">
