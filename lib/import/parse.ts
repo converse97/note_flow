@@ -16,6 +16,8 @@ export const importRowSchema = z.object({
   followers_gained: z.coerce.number().int().nonnegative().default(0),
   product_clicks: z.coerce.number().int().nonnegative().default(0),
   orders: z.coerce.number().int().nonnegative().default(0),
+  item_visits: z.coerce.number().int().nonnegative().default(0),
+  item_wants: z.coerce.number().int().nonnegative().default(0),
   tags: z.string().optional().default("")
 });
 

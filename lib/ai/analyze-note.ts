@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { VisionAnalysis } from "@/lib/ai/vision";
+import type { Platform } from "@/lib/types";
 
 export const aiReportSchema = z.object({
   score: z.coerce.number().int().min(0).max(100),
@@ -25,13 +26,16 @@ export function buildAnalyzeNotePrompt(input: {
   publishTime: string | null;
   stats: Record<string, number>;
   niche: string;
+  platform: Platform;
   hasProduct: boolean;
   productName?: string | null;
   hasCover: boolean;
   visualAnalysis?: VisionAnalysis | null;
 }) {
   const productRule = input.hasProduct
-    ? `这是一篇带商品笔记。商品名称：${input.productName || "未填写"}。可以分析商品点击、成交和购买转化。`
+    ? `这是一篇带商品笔记。商品名称：${input.productName || "未填写"}。可以分析商品点击、成交和购买转化。${input.platform === "得物" ? "同时分析好物访问和好物想要这两个得物商业指标。" : ""}`
+    : input.platform === "得物"
+      ? "这是得物平台笔记，虽然未标记带商品，但可以分析好物访问和好物想要这两个平台商业指标；不要编造商品名称、成交或购买数据。"
     : "这不是带商品笔记。严禁提到商品、带货、购买、成交、商品链接、商品点击、转化、下单、实用价值变现等电商建议。建议必须围绕内容表达、标题、选题、情绪共鸣、场景描述和互动引导。";
   const coverRule = input.visualAnalysis
     ? "图片已经由视觉模型实际分析。cover_analysis 必须忠实采用下方视觉分析，不要声称未看到、未提供或无法分析图片。"
@@ -56,6 +60,7 @@ ${JSON.stringify(input.visualAnalysis)}`
 标签：${input.tags.join("、") || "无"}
 发布时间：${input.publishTime ?? "未记录"}
 赛道：${input.niche}
+平台：${input.platform}
 是否已上传封面：${input.hasCover ? "是" : "否"}
 是否带商品：${input.hasProduct ? "是" : "否"}
 ${input.hasProduct ? `商品名称：${input.productName || "未填写"}` : ""}

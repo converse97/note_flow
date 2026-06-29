@@ -43,10 +43,12 @@ VISION_MAX_IMAGES=6
 
 ## Supabase 初始化
 
-在 Supabase SQL Editor 或 CLI 中执行：
+在 Supabase SQL Editor 或 CLI 中按顺序执行：
 
 ```text
 supabase/migrations/202606260001_initial_schema.sql
+supabase/migrations/202606260002_unique_ai_reports.sql
+supabase/migrations/202606290001_add_dewu_commerce_metrics.sql
 ```
 
 该 migration 会创建：
@@ -75,8 +77,10 @@ npm run dev
 CSV / Excel 第一行字段名：
 
 ```text
-account_name, platform, title, content, publish_time, views, likes, favorites, comments, shares, followers_gained, product_clicks, orders, tags
+account_name, platform, title, content, publish_time, views, likes, favorites, comments, shares, followers_gained, product_clicks, orders, item_visits, item_wants, tags
 ```
+
+得物平台可额外导入 `item_visits`（好物访问）和 `item_wants`（好物想要）。其他平台导入这两个字段时会按 `0` 保存。
 
 如果导入时账号不存在，可以先在「我的账号」创建，也可以在导入页勾选自动创建缺失账号。
 

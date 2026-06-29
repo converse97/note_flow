@@ -61,6 +61,8 @@ export interface NoteStats {
   followers_gained: number;
   product_clicks: number;
   orders: number;
+  item_visits: number;
+  item_wants: number;
   created_at: string;
 }
 

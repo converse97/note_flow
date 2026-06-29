@@ -14,6 +14,7 @@ describe("AI note analysis helpers", () => {
       tags: [],
       publishTime: "2026-06-20T10:00:00Z",
       niche: "家居",
+      platform: "小红书",
       hasProduct: false,
       hasCover: true,
       productName: null,
@@ -96,5 +97,23 @@ describe("AI note analysis helpers", () => {
     );
 
     expect(report.cover_analysis).toBe("封面主体是窗边书桌，构图居中且自然光充足。");
+  });
+
+  it("allows Dewu commerce analysis without inventing order data", () => {
+    const prompt = buildAnalyzeNotePrompt({
+      title: "球鞋上脚分享",
+      content: "记录今天的搭配。",
+      tags: ["球鞋"],
+      publishTime: "2026-06-29T10:00:00Z",
+      niche: "穿搭",
+      platform: "得物",
+      hasProduct: false,
+      hasCover: false,
+      stats: { views: 500, item_visits: 80, item_wants: 12 }
+    });
+
+    expect(prompt).toContain("可以分析好物访问和好物想要");
+    expect(prompt).toContain('"item_visits":80');
+    expect(prompt).toContain("不要编造商品名称、成交或购买数据");
   });
 });

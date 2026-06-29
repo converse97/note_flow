@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const [{ data: note, error }, { data: media }] = await Promise.all([
     supabase
       .from("notes")
-      .select("*, creator_accounts(niche), note_stats(*)")
+      .select("*, creator_accounts(niche,platform), note_stats(*)")
       .eq("id", parsed.data.noteId)
       .eq("user_id", user.id)
       .single(),
@@ -90,7 +90,13 @@ export async function POST(request: Request) {
     favorites: latest?.favorites ?? 0,
     comments: latest?.comments ?? 0,
     shares: latest?.shares ?? 0,
-    followers_gained: latest?.followers_gained ?? 0
+    followers_gained: latest?.followers_gained ?? 0,
+    ...(note.creator_accounts?.platform === "得物"
+      ? {
+          item_visits: latest?.item_visits ?? 0,
+          item_wants: latest?.item_wants ?? 0
+        }
+      : {})
   };
   const prompt = buildAnalyzeNotePrompt({
     title: note.title,
@@ -98,6 +104,7 @@ export async function POST(request: Request) {
     tags: note.tags ?? [],
     publishTime: note.publish_time,
     niche: note.creator_accounts?.niche ?? "其他",
+    platform: note.creator_accounts?.platform ?? "其他",
     hasProduct: note.has_product,
     productName: note.product_name,
     hasCover: Boolean(note.cover_url),
