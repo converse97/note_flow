@@ -33,7 +33,7 @@ export default async function SettingsPage() {
             <span className="text-sm font-medium">{deepSeekConfigured ? "已配置" : "未配置"}</span>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-4">
-            <span className="text-sm text-muted-foreground">Qwen-VL 图片分析</span>
+            <span className="text-sm text-muted-foreground">千问图片分析</span>
             <span className="text-sm font-medium">{visionConfigured ? "已配置" : "未配置"}</span>
           </div>
           <form action={signOutAction}>

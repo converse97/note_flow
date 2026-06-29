@@ -22,7 +22,7 @@ export type VisionAnalysis = z.infer<typeof visionAnalysisSchema>;
 export type VisionImage = { label: string; url: string };
 export type VisionContentPart =
   | { type: "text"; text: string }
-  | { type: "image_url"; image_url: { url: string } };
+  | { type: "image_url"; image_url: { url: string }; max_pixels: number };
 
 export function buildVisionUserContent(images: VisionImage[]): VisionContentPart[] {
   const content: VisionContentPart[] = [
@@ -45,10 +45,24 @@ JSON 格式：
 
   images.forEach((image, index) => {
     content.push({ type: "text", text: `图片 ${index + 1}：${image.label}` });
-    content.push({ type: "image_url", image_url: { url: image.url } });
+    content.push({
+      type: "image_url",
+      image_url: { url: image.url },
+      max_pixels: 2_097_152
+    });
   });
 
   return content;
+}
+
+export function buildVisionRequestBody(images: VisionImage[], model: string) {
+  return {
+    model,
+    messages: [{ role: "user", content: buildVisionUserContent(images) }],
+    response_format: { type: "json_object" },
+    enable_thinking: false,
+    temperature: 0.2
+  };
 }
 
 export function parseVisionModelContent(text: string): VisionAnalysis {
@@ -75,18 +89,14 @@ export async function analyzeNoteImages(images: VisionImage[]): Promise<VisionAn
     /\/$/,
     ""
   );
-  const model = process.env.DASHSCOPE_VISION_MODEL ?? "qwen3-vl-plus";
+  const model = process.env.DASHSCOPE_VISION_MODEL ?? "qwen3.7-plus";
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: "user", content: buildVisionUserContent(images) }],
-      temperature: 0.2
-    }),
+    body: JSON.stringify(buildVisionRequestBody(images, model)),
     signal: AbortSignal.timeout(60_000)
   });
 

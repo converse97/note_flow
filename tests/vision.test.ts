@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildVisionRequestBody,
   buildVisionUserContent,
   parseVisionModelContent
 } from "../lib/ai/vision";
@@ -16,12 +17,27 @@ describe("vision analysis helpers", () => {
     expect(content).toContainEqual({ type: "text", text: "图片 1：封面" });
     expect(content).toContainEqual({
       type: "image_url",
-      image_url: { url: "https://example.com/cover.jpg" }
+      image_url: { url: "https://example.com/cover.jpg" },
+      max_pixels: 2_097_152
     });
     expect(content).toContainEqual({ type: "text", text: "图片 2：笔记图片 1" });
     expect(content).toContainEqual({
       type: "image_url",
-      image_url: { url: "https://example.com/image-1.jpg" }
+      image_url: { url: "https://example.com/image-1.jpg" },
+      max_pixels: 2_097_152
+    });
+  });
+
+  it("disables thinking for fast structured image analysis", () => {
+    const body = buildVisionRequestBody(
+      [{ label: "封面", url: "https://example.com/cover.jpg" }],
+      "qwen3.7-plus"
+    );
+
+    expect(body).toMatchObject({
+      model: "qwen3.7-plus",
+      enable_thinking: false,
+      response_format: { type: "json_object" }
     });
   });
 
