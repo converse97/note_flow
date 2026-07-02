@@ -31,7 +31,7 @@ export default async function ImportPage({
         <CardHeader>
           <CardTitle>上传文件</CardTitle>
           <CardDescription>
-            字段：account_name, platform, title, content, publish_time, views, likes, favorites, comments, shares, followers_gained, product_clicks, orders, tags
+            字段：account_name, platform, title, content, publish_time, views, likes, favorites, comments, shares, followers_gained, product_clicks, orders, item_visits, item_wants, tags
           </CardDescription>
         </CardHeader>
         <CardContent>

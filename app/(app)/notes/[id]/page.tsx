@@ -7,21 +7,11 @@ import { StatsForm } from "@/components/forms/stats-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { statsFieldsForPlatform } from "@/lib/note-stats";
 import { createClient } from "@/lib/supabase/server";
 import { signedMediaUrl } from "@/lib/supabase/media";
 import type { AiReport, NoteMedia, NoteStats, NoteWithAccount } from "@/lib/types";
 import { formatDate, formatNumber } from "@/lib/utils";
-
-const metricKeys = [
-  ["views", "浏览"],
-  ["likes", "点赞"],
-  ["favorites", "收藏"],
-  ["comments", "评论"],
-  ["shares", "分享"],
-  ["followers_gained", "涨粉"],
-  ["product_clicks", "商品点击"],
-  ["orders", "成交"]
-] as const;
 
 export default async function NoteDetailPage({
   params,
@@ -52,6 +42,11 @@ export default async function NoteDetailPage({
   const latest = typedStats[0];
   const images = ((media ?? []) as NoteMedia[]).filter((item) => item.media_type === "image");
   const report = (reports?.[0] ?? null) as AiReport | null;
+  const reportMeta = report?.raw_response as { analyzed_image_count?: unknown } | null;
+  const analyzedImageCount =
+    typeof reportMeta?.analyzed_image_count === "number" ? reportMeta.analyzed_image_count : 0;
+  const platform = typedNote.creator_accounts?.platform ?? "其他";
+  const metricKeys = statsFieldsForPlatform(platform);
   const coverUrl = await signedMediaUrl(supabase, typedNote.cover_url);
   const signedImages = await Promise.all(
     images.map(async (item) => ({ ...item, signedUrl: await signedMediaUrl(supabase, item.url) }))
@@ -117,7 +112,7 @@ export default async function NoteDetailPage({
             <CardDescription>支持发布后 2 小时、24 小时、48 小时、7 天或自定义时间点。</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            <StatsForm noteId={typedNote.id} />
+            <StatsForm noteId={typedNote.id} platform={platform} />
             <div className="space-y-2">
               {typedStats.length ? typedStats.map((item) => (
                 <div key={item.id} className="rounded-lg border p-3 text-sm">
@@ -138,7 +133,11 @@ export default async function NoteDetailPage({
         <Card>
           <CardHeader>
             <CardTitle>AI 复盘</CardTitle>
-            <CardDescription>综合评分、内容问题和下一篇建议。</CardDescription>
+            <CardDescription>
+              {analyzedImageCount > 0
+                ? `已分析 ${analyzedImageCount} 张图片，并综合标题、正文和数据生成复盘。`
+                : "综合评分、内容问题和下一篇建议。"}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <AnalyzeNoteButton noteId={typedNote.id} />

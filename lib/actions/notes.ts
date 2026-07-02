@@ -30,7 +30,9 @@ const statsSchema = z.object({
   shares: z.coerce.number().int().nonnegative().default(0),
   followers_gained: z.coerce.number().int().nonnegative().default(0),
   product_clicks: z.coerce.number().int().nonnegative().default(0),
-  orders: z.coerce.number().int().nonnegative().default(0)
+  orders: z.coerce.number().int().nonnegative().default(0),
+  item_visits: z.coerce.number().int().nonnegative().default(0),
+  item_wants: z.coerce.number().int().nonnegative().default(0)
 });
 
 async function getUser() {
@@ -187,6 +189,21 @@ export async function addStatsAction(formData: FormData) {
   }
 
   const { supabase, user } = await getUser();
+  const { data: note, error: noteError } = await supabase
+    .from("notes")
+    .select("creator_accounts(platform)")
+    .eq("id", parsed.data.note_id)
+    .eq("user_id", user.id)
+    .single();
+
+  if (noteError || !note) {
+    redirect(`/notes/${parsed.data.note_id}?error=${encodeURIComponent("笔记不存在")}`);
+  }
+
+  const creatorAccount = Array.isArray(note.creator_accounts)
+    ? note.creator_accounts[0]
+    : note.creator_accounts;
+  const isDewu = creatorAccount?.platform === "得物";
   const { error } = await supabase.from("note_stats").insert({
     user_id: user.id,
     note_id: parsed.data.note_id,
@@ -199,7 +216,9 @@ export async function addStatsAction(formData: FormData) {
     shares: parsed.data.shares,
     followers_gained: parsed.data.followers_gained,
     product_clicks: parsed.data.product_clicks,
-    orders: parsed.data.orders
+    orders: parsed.data.orders,
+    item_visits: isDewu ? parsed.data.item_visits : 0,
+    item_wants: isDewu ? parsed.data.item_wants : 0
   });
 
   if (error) redirect(`/notes/${parsed.data.note_id}?error=${encodeURIComponent(error.message)}`);

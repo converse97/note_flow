@@ -2,19 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addStatsAction } from "@/lib/actions/notes";
+import { statsFieldsForPlatform } from "@/lib/note-stats";
+import type { Platform } from "@/lib/types";
 
-const statsFields = [
-  ["views", "浏览"],
-  ["likes", "点赞"],
-  ["favorites", "收藏"],
-  ["comments", "评论"],
-  ["shares", "分享"],
-  ["followers_gained", "涨粉"],
-  ["product_clicks", "商品点击"],
-  ["orders", "成交"]
-] as const;
-
-export function StatsForm({ noteId }: { noteId: string }) {
+export function StatsForm({ noteId, platform }: { noteId: string; platform: Platform }) {
+  const statsFields = statsFieldsForPlatform(platform);
   return (
     <form action={addStatsAction} className="grid gap-4 sm:grid-cols-4">
       <input type="hidden" name="note_id" value={noteId} />

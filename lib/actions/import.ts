@@ -85,7 +85,9 @@ export async function importNotesAction(formData: FormData) {
       shares: row.shares,
       followers_gained: row.followers_gained,
       product_clicks: row.product_clicks,
-      orders: row.orders
+      orders: row.orders,
+      item_visits: account.platform === "得物" ? row.item_visits : 0,
+      item_wants: account.platform === "得物" ? row.item_wants : 0
     });
   }
 
